@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blackwood Mansion — Murder Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blood:#8b0000;--blood-bright:#c0392b;--gold:#c9a84c;--gold-light:#e8d5a3;
+  --parchment:#f5e6c8;--ink:#1a0a0a;--shadow:#0d0508;
+  --panel:rgba(15,8,12,0.94);--border:rgba(201,168,76,0.3);--border-bright:rgba(201,168,76,0.7);
+  --font-title:'UnifrakturMaguntia',cursive;--font-head:'Cinzel',serif;--font-body:'Crimson Text',serif;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-in-out:cubic-bezier(0.65,0,0.35,1);
+  --teal:#1a5c5c;--teal-light:#2a8a8a;--purple:#4a1a6a;
+}
+html{height:100%;scroll-behavior:smooth}
+body{min-height:100vh;background:#06020a;color:var(--parchment);font-family:var(--font-body);font-size:17px;line-height:1.6;overflow-x:hidden}
+button{font-family:var(--font-head);cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:var(--font-body);outline:none;border:none}
+
+/* BG */
+.bg-canvas{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(60,10,10,0.7),transparent),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(30,5,40,0.5),transparent),radial-gradient(ellipse 60% 50% at 10% 60%,rgba(20,10,5,0.4),transparent),#06020a}
+.bg-stars{position:fixed;inset:0;z-index:0;background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,240,200,0.4),transparent),radial-gradient(1px 1px at 80% 10%,rgba(255,240,200,0.3),transparent),radial-gradient(1px 1px at 40% 70%,rgba(255,240,200,0.35),transparent),radial-gradient(1px 1px at 90% 50%,rgba(255,240,200,0.25),transparent),radial-gradient(1px 1px at 60% 90%,rgba(255,240,200,0.3),transparent),radial-gradient(2px 2px at 70% 35%,rgba(255,240,200,0.15),transparent)}
+.bg-mist{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 120% 30% at 50% 100%,rgba(80,40,30,0.12),transparent);animation:mistDrift 14s ease-in-out infinite alternate}
+@keyframes mistDrift{from{transform:translateX(-3%) scaleX(1)}to{transform:translateX(3%) scaleX(1.06)}}
+#particles{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:2px;height:6px;background:rgba(139,0,0,0.5);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall linear infinite;opacity:0}
+@keyframes fall{0%{transform:translateY(-20px) rotate(var(--r));opacity:0}10%{opacity:var(--op)}90%{opacity:var(--op)}100%{transform:translateY(110vh) rotate(calc(var(--r)+30deg));opacity:0}}
+
+/* SCREENS */
+.screen{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;transition:opacity 0.5s var(--ease-out),transform 0.5s var(--ease-out)}
+.screen.hidden{opacity:0;pointer-events:none;position:fixed;inset:0;transform:scale(0.97)}
+
+/* TITLE */
+.title-crest{font-size:clamp(3.5rem,10vw,7rem);font-family:var(--font-title);color:var(--gold);text-shadow:0 0 40px rgba(201,168,76,0.6),0 0 80px rgba(139,0,0,0.4),3px 3px 0 rgba(0,0,0,0.8);animation:titlePulse 4s ease-in-out infinite;line-height:1;letter-spacing:2px}
+@keyframes titlePulse{0%,100%{text-shadow:0 0 40px rgba(201,168,76,0.6),0 0 80px rgba(139,0,0,0.4),3px 3px 0 rgba(0,0,0,0.8)}50%{text-shadow:0 0 60px rgba(201,168,76,0.9),0 0 120px rgba(139,0,0,0.6),3px 3px 0 rgba(0,0,0,0.8)}}
+.title-divider{width:min(500px,90vw);height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.2rem auto;position:relative}
+.title-divider::before,.title-divider::after{content:'✦';position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1rem}
+.title-divider::before{left:-1rem}.title-divider::after{right:-1rem}
+.title-sub{font-family:var(--font-head);font-size:clamp(0.75rem,2vw,1rem);letter-spacing:0.5em;color:var(--gold-light);text-transform:uppercase;opacity:0.8;margin-bottom:1rem}
+.title-tagline{font-family:var(--font-body);font-style:italic;font-size:1.2rem;color:rgba(245,230,200,0.7);margin-bottom:3rem;max-width:500px;text-align:center}
+
+/* BUTTONS */
+.btn{font-family:var(--font-head);font-size:0.9rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.85rem 2.2rem;border:1px solid var(--gold);color:var(--gold);background:rgba(139,0,0,0.1);position:relative;overflow:hidden;transition:all 0.3s var(--ease-out);clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--blood),var(--blood-bright));transform:translateX(-102%);transition:transform 0.4s var(--ease-out);z-index:-1}
+.btn:hover{color:var(--parchment);border-color:var(--blood-bright);transform:translateY(-2px)}.btn:hover::before{transform:translateX(0)}
+.btn:active{transform:translateY(0) scale(0.98)}.btn:disabled{opacity:0.4;pointer-events:none}
+.btn-ghost{background:transparent;border:1px solid rgba(201,168,76,0.3);color:rgba(245,230,200,0.6);font-size:0.8rem;padding:0.6rem 1.4rem;clip-path:none}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.05)}.btn-ghost::before{display:none}
+.btn-danger{border-color:var(--blood);color:var(--blood-bright)}
+.btn-teal{border-color:var(--teal-light);color:var(--teal-light)}.btn-teal::before{background:linear-gradient(135deg,var(--teal),var(--teal-light))}
+.btn-teal:hover{border-color:var(--teal-light)}
+
+/* SETUP */
+.setup-box{background:var(--panel);border:1px solid var(--border);max-width:560px;width:100%;padding:2.5rem;position:relative;box-shadow:0 0 60px rgba(139,0,0,0.2),inset 0 0 40px rgba(0,0,0,0.5)}
+.setup-box::before,.setup-box::after{content:'';position:absolute;width:20px;height:20px;border-color:var(--gold);border-style:solid}
+.setup-box::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.setup-box::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.panel-title{font-family:var(--font-head);font-size:1.1rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;text-align:center;margin-bottom:1.8rem}
+.input-group{display:flex;gap:0.75rem;align-items:stretch;margin-bottom:1rem}
+.fancy-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--parchment);font-family:var(--font-body);font-size:1.1rem;padding:0.75rem 1rem;transition:border-color 0.2s;width:100%}
+.fancy-input:focus{border-color:var(--gold)}.fancy-input::placeholder{color:rgba(245,230,200,0.3);font-style:italic}
+.player-list{margin-top:1.5rem;display:flex;flex-direction:column;gap:0.5rem}
+.player-chip{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;background:rgba(201,168,76,0.06);border:1px solid var(--border);animation:slideIn 0.3s var(--ease-out)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.chip-name{color:var(--gold-light);display:flex;align-items:center;gap:0.5rem}
+.chip-remove{background:none;border:1px solid rgba(139,0,0,0.4);color:var(--blood-bright);font-size:0.75rem;padding:0.2rem 0.5rem;cursor:pointer;transition:all 0.2s;font-family:var(--font-head)}
+.chip-remove:hover{background:var(--blood);color:white;border-color:var(--blood)}
+
+/* GAME SCREEN */
+#screen-game{display:grid;grid-template-columns:220px 1fr 240px;grid-template-rows:auto 1fr auto;gap:0.75rem;padding:0.75rem;min-height:100vh;align-items:start}
+#screen-game.hidden{display:none}
+
+/* HUD */
+.hud-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1.2rem;background:rgba(10,5,12,0.98);border:1px solid var(--border);border-top:2px solid var(--gold);gap:0.75rem;flex-wrap:wrap}
+.hud-title{font-family:var(--font-title);font-size:1.7rem;color:var(--gold);text-shadow:0 0 20px rgba(201,168,76,0.5);white-space:nowrap}
+.hud-turn-badge{display:flex;align-items:center;gap:0.6rem;background:rgba(139,0,0,0.15);border:1px solid rgba(139,0,0,0.35);padding:0.35rem 0.85rem;font-family:var(--font-head);font-size:0.75rem;letter-spacing:0.1em}
+.hud-turn-avatar{font-size:1.4rem}.hud-turn-name{color:var(--gold-light)}.hud-turn-label{color:rgba(245,230,200,0.5);font-size:0.65rem;display:block}
+.hud-dice-pip{width:2rem;height:2rem;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:rgba(139,0,0,0.15);transition:all 0.3s}
+.hud-dice-pip.rolling{animation:diceRoll 0.5s steps(6) infinite}
+@keyframes diceRoll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.hud-phase{font-family:var(--font-head);font-size:0.68rem;letter-spacing:0.12em;color:rgba(245,230,200,0.55);text-transform:uppercase}
+.hud-phase span{color:var(--teal-light);font-size:0.8rem}
+.phase-bar{width:180px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:3px;overflow:hidden}
+.phase-bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-light));border-radius:2px;transition:width 0.6s var(--ease-out)}
+.hud-moves{font-family:var(--font-head);font-size:0.72rem;color:rgba(245,230,200,0.55);letter-spacing:0.1em}
+.hud-moves span{color:var(--gold);font-size:0.95rem}
+
+/* LEFT */
+.panel-left{background:var(--panel);border:1px solid var(--border);padding:0.85rem;display:flex;flex-direction:column;gap:0.6rem;max-height:calc(100vh - 110px);overflow-y:auto}
+.panel-section-label{font-family:var(--font-head);font-size:0.65rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:0.35rem;margin-bottom:0.15rem}
+.detective-card{padding:0.55rem 0.7rem;border:1px solid transparent;background:rgba(255,255,255,0.02);transition:all 0.2s;position:relative}
+.detective-card.active-turn{border-color:var(--gold);background:rgba(201,168,76,0.07)}
+.detective-card.active-turn::before{content:'▶';position:absolute;left:-0.05rem;top:50%;transform:translateY(-50%);color:var(--gold);font-size:0.65rem}
+.detective-card.eliminated{opacity:0.3}
+.det-name{font-family:var(--font-head);font-size:0.8rem;color:var(--gold-light);display:flex;align-items:center;gap:0.35rem}
+.det-room{font-size:0.8rem;color:rgba(245,230,200,0.45);margin-top:0.1rem}
+.det-clues{font-size:0.7rem;color:var(--teal-light);font-family:var(--font-head);margin-top:0.1rem}
+.det-sp{font-size:0.7rem;color:var(--gold);font-family:var(--font-head)}
+.log-entry{font-size:0.78rem;color:rgba(245,230,200,0.5);font-style:italic;border-bottom:1px solid rgba(201,168,76,0.07);padding:0.22rem 0;line-height:1.4}
+.log-entry:first-child{color:rgba(245,230,200,0.78);font-style:normal}
+
+/* BOARD CENTER */
+.board-center{display:flex;flex-direction:column;gap:0.75rem;align-items:center}
+.mansion-board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:0.55rem;width:100%;max-width:820px}
+.room-card{background:rgba(18,8,14,0.92);border:1px solid var(--border);padding:0.9rem 0.5rem;text-align:center;cursor:pointer;transition:all 0.3s var(--ease-out);position:relative;overflow:hidden;min-height:95px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.3rem}
+.room-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,0,0,0),rgba(139,0,0,0));transition:background 0.4s;pointer-events:none}
+.room-card:hover{border-color:var(--gold);transform:translateY(-2px) scale(1.02);box-shadow:0 6px 24px rgba(139,0,0,0.25)}.room-card:hover::before{background:linear-gradient(135deg,rgba(139,0,0,0.12),rgba(201,168,76,0.04))}
+.room-card.current-room{border-color:var(--gold);background:rgba(100,30,0,0.3);box-shadow:0 0 18px rgba(139,0,0,0.35),inset 0 0 18px rgba(139,0,0,0.1)}
+.room-card.locked{cursor:not-allowed;opacity:0.5;filter:grayscale(0.5)}.room-card.locked:hover{transform:none;box-shadow:none}
+.room-card.crime-scene-revealed{border-color:var(--blood-bright)!important;box-shadow:0 0 25px rgba(139,0,0,0.6)!important}
+.room-card.crime-scene-revealed::after{content:'☠ CRIME SCENE';position:absolute;top:0.25rem;right:0.3rem;font-size:0.55rem;color:var(--blood-bright);font-family:var(--font-head);letter-spacing:0.05em;text-transform:uppercase}
+.room-icon{font-size:1.6rem;line-height:1;filter:drop-shadow(0 0 6px rgba(201,168,76,0.35))}
+.room-name{font-family:var(--font-head);font-size:0.68rem;letter-spacing:0.08em;color:var(--gold-light);text-transform:uppercase}
+.room-players{display:flex;gap:0.15rem;flex-wrap:wrap;justify-content:center;min-height:1.2rem}
+.room-player-dot{font-size:0.9rem;filter:drop-shadow(0 0 4px rgba(201,168,76,0.5));transition:transform 0.2s}.room-player-dot:hover{transform:scale(1.3)}
+.room-clue-indicator{width:6px;height:6px;border-radius:50%;background:var(--blood-bright);box-shadow:0 0 6px var(--blood-bright);position:absolute;top:0.4rem;left:0.4rem;animation:clueGlow 2s ease-in-out infinite}
+@keyframes clueGlow{0%,100%{opacity:1;box-shadow:0 0 6px var(--blood-bright)}50%{opacity:0.4;box-shadow:0 0 2px var(--blood-bright)}}
+.room-lock-icon{position:absolute;top:0.3rem;right:0.35rem;font-size:0.7rem;opacity:0.6}
+.room-visited{position:absolute;bottom:0.3rem;left:0.3rem;font-size:0.6rem;color:var(--teal-light);font-family:var(--font-head)}
+
+/* ACTION BAR */
+.action-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;padding:0.65rem 1rem;background:rgba(10,5,12,0.98);border:1px solid var(--border);border-bottom:2px solid var(--blood)}
+
+/* RIGHT PANEL */
+.panel-right{background:var(--panel);border:1px solid var(--border);padding:0.85rem;display:flex;flex-direction:column;gap:0.6rem;max-height:calc(100vh - 110px);overflow-y:auto}
+.clue-entry{padding:0.55rem 0.7rem;background:rgba(139,0,0,0.07);border-left:2px solid var(--blood);font-size:0.82rem;color:rgba(245,230,200,0.8);font-style:italic;animation:fadeInUp 0.4s var(--ease-out);line-height:1.5}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.clue-room-tag{font-family:var(--font-head);font-size:0.6rem;color:var(--gold);letter-spacing:0.1em;margin-bottom:0.15rem;text-transform:uppercase}
+.clue-type-badge{display:inline-block;font-family:var(--font-head);font-size:0.55rem;letter-spacing:0.1em;padding:0.1rem 0.3rem;border:1px solid;text-transform:uppercase;margin-left:0.3rem;vertical-align:middle}
+.clue-badge-killer{border-color:var(--blood-bright);color:var(--blood-bright)}
+.clue-badge-weapon{border-color:#a08030;color:#c9a84c}
+.clue-badge-room{border-color:var(--teal-light);color:var(--teal-light)}
+
+/* MISSIONS PANEL */
+.mission-item{padding:0.5rem 0.65rem;background:rgba(26,92,92,0.08);border:1px solid rgba(42,138,138,0.2);font-size:0.8rem;margin-bottom:0.4rem;transition:all 0.3s}
+.mission-item.completed{background:rgba(42,138,138,0.12);border-color:var(--teal-light);opacity:0.7}
+.mission-item.completed .mission-title::after{content:' ✓';color:var(--teal-light)}
+.mission-title{font-family:var(--font-head);font-size:0.72rem;color:var(--teal-light);letter-spacing:0.1em;margin-bottom:0.15rem}
+.mission-desc{color:rgba(245,230,200,0.6);font-size:0.78rem;font-style:italic}
+.mission-progress{height:3px;background:rgba(255,255,255,0.08);margin-top:0.4rem;border-radius:2px;overflow:hidden}
+.mission-progress-fill{height:100%;background:var(--teal-light);border-radius:2px;transition:width 0.5s var(--ease-out)}
+
+/* MODALS */
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.87);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal-box{background:rgba(14,6,10,0.99);border:1px solid var(--border-bright);max-width:550px;width:100%;padding:2.2rem;position:relative;box-shadow:0 0 80px rgba(139,0,0,0.3),0 0 160px rgba(0,0,0,0.8);transform:scale(0.94) translateY(10px);transition:transform 0.4s var(--ease-out);max-height:90vh;overflow-y:auto}
+.modal-backdrop.open .modal-box{transform:scale(1) translateY(0)}
+.modal-box::before,.modal-box::after{content:'';position:absolute;width:22px;height:22px;border-color:var(--gold);border-style:solid}
+.modal-box::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.modal-box::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.modal-title{font-family:var(--font-head);font-size:1.1rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;text-align:center;margin-bottom:1.3rem;padding-bottom:0.85rem;border-bottom:1px solid var(--border)}
+.modal-close{position:absolute;top:0.65rem;right:0.65rem;background:none;border:1px solid var(--border);color:rgba(245,230,200,0.5);width:26px;height:26px;cursor:pointer;font-size:0.9rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{border-color:var(--blood);color:var(--blood-bright);background:rgba(139,0,0,0.1)}
+.form-row{margin-bottom:1.1rem}
+.form-label{font-family:var(--font-head);font-size:0.65rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:0.35rem;display:block}
+.form-select{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--parchment);font-family:var(--font-body);font-size:0.95rem;padding:0.55rem 0.75rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.6rem center;padding-right:1.8rem}
+.form-select:focus{border-color:var(--gold)}.form-select option{background:#1a0a0a;color:var(--parchment)}
+.accusation-hint{background:rgba(139,0,0,0.1);border-left:2px solid var(--blood);padding:0.55rem 0.7rem;font-style:italic;font-size:0.85rem;color:rgba(245,230,200,0.7);margin-bottom:1.1rem}
+
+/* NOTEPAD / BOARD SHARED */
+.notepad{background:rgba(245,230,200,0.03);border:1px solid var(--border);padding:0.5rem}
+.notepad textarea{width:100%;min-height:80px;background:transparent;border:none;resize:vertical;color:var(--parchment);font-family:var(--font-body);font-size:0.88rem;line-height:1.6;font-style:italic}
+.notepad textarea::placeholder{color:rgba(245,230,200,0.22);font-style:italic}
+
+/* CONNECTION BOARD */
+.connect-board{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem}
+.connect-tag{font-family:var(--font-head);font-size:0.65rem;letter-spacing:0.08em;padding:0.2rem 0.55rem;border:1px solid;cursor:pointer;transition:all 0.2s;user-select:none}
+.connect-tag-suspect{border-color:rgba(139,0,0,0.5);color:rgba(192,57,43,0.8)}.connect-tag-suspect:hover,.connect-tag-suspect.selected{background:rgba(139,0,0,0.3);color:var(--blood-bright);border-color:var(--blood-bright)}
+.connect-tag-weapon{border-color:rgba(160,128,48,0.5);color:rgba(201,168,76,0.7)}.connect-tag-weapon:hover,.connect-tag-weapon.selected{background:rgba(139,100,0,0.25);color:var(--gold);border-color:var(--gold)}
+.connect-tag-room{border-color:rgba(42,138,138,0.4);color:rgba(42,138,138,0.7)}.connect-tag-room:hover,.connect-tag-room.selected{background:rgba(26,92,92,0.3);color:var(--teal-light);border-color:var(--teal-light)}
+.connection-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);position:relative;margin:0.6rem 0}
+.connection-line::after{content:'⟶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold);font-size:0.8rem;background:rgba(14,6,10,0.99);padding:0 0.3rem}
+.connected-pair{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;padding:0.3rem 0.5rem;background:rgba(201,168,76,0.05);border:1px dashed rgba(201,168,76,0.2);margin-bottom:0.3rem}
+.connected-pair .pair-remove{color:var(--blood-bright);cursor:pointer;font-size:0.7rem;margin-left:auto;font-family:var(--font-head)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;background:rgba(14,6,10,0.99);border:1px solid var(--gold);padding:0.85rem 1.4rem;max-width:440px;width:90%;text-align:center;opacity:0;transition:all 0.4s var(--ease-out);pointer-events:none;box-shadow:0 0 40px rgba(201,168,76,0.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-icon{font-size:1.4rem;display:block;margin-bottom:0.2rem}.toast-title{font-family:var(--font-head);font-size:0.75rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:0.2rem}.toast-text{font-size:0.88rem;color:rgba(245,230,200,0.85);font-style:italic}
+
+/* DICE OVERLAY */
+.dice-overlay{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.3s}
+.dice-overlay.show{opacity:1}
+.dice-big{font-family:var(--font-head);font-size:5.5rem;color:var(--gold);text-shadow:0 0 40px rgba(201,168,76,0.8);animation:diceSpin 0.5s var(--ease-out)}
+@keyframes diceSpin{from{transform:scale(0.3) rotate(-180deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+
+/* CRIME SCENE REVEAL OVERLAY */
+.crime-reveal-overlay{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.5s;text-align:center;padding:2rem}
+.crime-reveal-overlay.show{opacity:1;pointer-events:all}
+.crime-reveal-title{font-family:var(--font-title);font-size:clamp(2.5rem,7vw,5rem);color:var(--blood-bright);text-shadow:0 0 60px rgba(139,0,0,0.9);margin-bottom:1rem;animation:bloodPulse 1.5s ease-in-out infinite}
+@keyframes bloodPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+.crime-reveal-room{font-family:var(--font-head);font-size:1.5rem;color:var(--gold);letter-spacing:0.3em;margin-bottom:0.5rem}
+.crime-reveal-icon{font-size:4rem;margin-bottom:1rem}
+.crime-reveal-sub{font-style:italic;color:rgba(245,230,200,0.7);max-width:420px;margin-bottom:2rem}
+
+/* END SCREEN */
+.end-screen{text-align:center;max-width:640px;width:100%}
+.end-verdict{font-family:var(--font-title);font-size:clamp(3rem,8vw,5.5rem);line-height:1;margin-bottom:0.5rem}
+.end-verdict.win{color:var(--gold);text-shadow:0 0 60px rgba(201,168,76,0.8),0 0 120px rgba(201,168,76,0.4);animation:winPulse 2s ease-in-out infinite}
+.end-verdict.lose{color:var(--blood-bright);text-shadow:0 0 60px rgba(139,0,0,0.8)}
+@keyframes winPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.end-reveal-box{background:var(--panel);border:1px solid var(--border-bright);padding:1.8rem;margin:1.5rem 0;position:relative}
+.end-reveal-box::before,.end-reveal-box::after{content:'';position:absolute;width:18px;height:18px;border-color:var(--gold);border-style:solid}
+.end-reveal-box::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.end-reveal-box::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.solution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.85rem;margin-top:0.85rem}
+.solution-item{text-align:center;padding:0.7rem}.solution-label{font-family:var(--font-head);font-size:0.62rem;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase;margin-bottom:0.35rem}
+.solution-value{font-size:1rem;font-weight:600;color:var(--parchment)}.solution-icon{font-size:1.8rem;display:block;margin-bottom:0.25rem}
+
+/* MISC */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}.reveal.shown{opacity:1;transform:none}
+.separator{width:min(400px,80%);height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1.2rem auto}
+.text-gold{color:var(--gold)}.text-muted{color:rgba(245,230,200,0.5)}.text-center{text-align:center}.italic{font-style:italic}
+hr{border:none;border-top:1px solid var(--border);margin:0.75rem 0}
+.flex-center{display:flex;align-items:center;justify-content:center;gap:0.65rem;flex-wrap:wrap}
+.mt-1{margin-top:0.5rem}.mt-2{margin-top:1rem}.mt-3{margin-top:1.5rem}
+.badge{font-family:var(--font-head);font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.18rem 0.45rem;border:1px solid}
+.badge-gold{border-color:var(--gold);color:var(--gold)}.badge-blood{border-color:var(--blood);color:var(--blood-bright)}.badge-teal{border-color:var(--teal-light);color:var(--teal-light)}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:0.7}94%{opacity:1}96%{opacity:0.8}97%{opacity:1}}
+.flicker{animation:flicker 8s ease-in-out infinite}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}::-webkit-scrollbar-thumb{background:var(--blood);border-radius:2px}::-webkit-scrollbar-thumb:hover{background:var(--blood-bright)}
+.sp-bar{height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;margin-top:3px}
+.sp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--blood-bright));border-radius:2px;transition:width 0.4s var(--ease-out)}
+.investigation-points{font-family:var(--font-head);font-size:0.65rem;letter-spacing:0.1em;color:var(--gold);text-transform:uppercase}
+
+@media(max-width:960px){#screen-game{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto}.panel-left,.panel-right{max-height:180px}.mansion-board{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.mansion-board{grid-template-columns:repeat(2,1fr)}.solution-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="bg-stars"></div>
+<div class="bg-mist"></div>
+<div id="particles"></div>
+
+<!-- TITLE SCREEN -->
+<div class="screen" id="screen-title">
+  <div class="reveal" id="r1">
+    <div class="title-sub">A Dark Evening at</div>
+    <div class="title-crest flicker">Blackwood Mansion</div>
+    <div class="title-divider"></div>
+    <p class="title-tagline italic">"Someone among these walls has committed the unthinkable. Gather evidence, unravel lies, and name the killer — before they vanish into the night."</p>
+  </div>
+  <div class="reveal flex-center" id="r2" style="transition-delay:0.2s">
+    <button class="btn" onclick="showScreen('screen-setup')">Begin the Investigation</button>
+    <button class="btn btn-ghost" onclick="showHowToPlay()">How to Play</button>
+  </div>
+  <div class="reveal mt-3" id="r3" style="transition-delay:0.35s">
+    <p class="text-muted" style="font-size:0.82rem;font-style:italic;text-align:center">2–6 Detectives · 15 Rooms · 50 Weapons · 10 Suspects · Unlock the Crime Scene</p>
+  </div>
+</div>
+
+<!-- SETUP SCREEN -->
+<div class="screen hidden" id="screen-setup">
+  <div class="setup-box">
+    <div class="panel-title">⚔ Assemble Your Detectives</div>
+    <p class="text-muted italic text-center" style="font-size:0.88rem;margin-bottom:1.5rem">Add 2–6 players. Each will take turns investigating the mansion.</p>
+    <div class="input-group">
+      <input class="fancy-input" id="player-name-input" type="text" placeholder="Enter detective's name…" maxlength="22" onkeydown="if(event.key==='Enter')addPlayer()">
+      <button class="btn" style="padding:0.7rem 1rem;white-space:nowrap" onclick="addPlayer()">+ Add</button>
+    </div>
+    <div class="player-list" id="player-list"></div>
+    <hr style="margin:1.3rem 0">
+    <div class="flex-center">
+      <button class="btn btn-ghost" onclick="showScreen('screen-title')">← Back</button>
+      <button class="btn" id="start-btn" onclick="startGame()" disabled>Start Investigation →</button>
+    </div>
+    <p class="text-muted italic text-center mt-2" style="font-size:0.8rem" id="setup-hint">Add at least 2 detectives to begin.</p>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen hidden" id="screen-game">
+  <!-- HUD -->
+  <div class="hud-bar">
+    <div class="hud-title flicker">⚜ Blackwood</div>
+    <div class="hud-turn-badge">
+      <span class="hud-turn-avatar" id="hud-avatar">🕵️</span>
+      <div>
+        <span class="hud-turn-label">Now Investigating</span>
+        <div class="hud-turn-name" id="hud-player-name">—</div>
+      </div>
+    </div>
+    <div>
+      <div class="hud-moves">Moves: <span id="hud-moves">0</span> &nbsp;|&nbsp; IP: <span id="hud-ip" style="color:var(--gold)">0</span></div>
+      <div style="display:flex;align-items:center;gap:0.4rem;margin-top:2px">
+        <div class="hud-dice-pip" id="hud-dice">?</div>
+        <span class="badge badge-gold" id="hud-round">Round 1</span>
+      </div>
+    </div>
+    <div style="min-width:180px">
+      <div class="hud-phase">Phase: <span id="hud-phase-label">Gathering Evidence</span></div>
+      <div class="phase-bar"><div class="phase-bar-fill" id="phase-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div>
+      <span class="badge badge-teal" id="hud-mission-count">0/4 Missions</span>
+    </div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div class="panel-left">
+    <div class="panel-section-label">Detectives</div>
+    <div id="detective-list"></div>
+    <hr>
+    <div class="panel-section-label">Missions</div>
+    <div id="mission-panel"></div>
+    <hr>
+    <div class="panel-section-label">Event Log</div>
+    <div id="event-log"></div>
+  </div>
+
+  <!-- BOARD -->
+  <div class="board-center">
+    <div class="mansion-board" id="mansion-board"></div>
+    <div class="action-bar">
+      <button class="btn" id="btn-roll" onclick="rollDice()">🎲 Roll Dice</button>
+      <button class="btn btn-teal" onclick="openNotesModal()">📜 Notebook</button>
+      <button class="btn btn-ghost" onclick="openConnectModal()">🕸 Connect Clues</button>
+      <button class="btn btn-ghost" onclick="openAccuseModal()" id="btn-accuse">⚖ Accuse</button>
+      <button class="btn btn-ghost" onclick="endTurn()">Next Turn →</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel-right">
+    <div class="panel-section-label">Evidence Board</div>
+    <div id="clue-list"><p class="text-muted italic" style="font-size:0.82rem">Move into rooms to discover clues…</p></div>
+  </div>
+</div>
+
+<!-- END SCREEN -->
+<div class="screen hidden" id="screen-end">
+  <div class="end-screen">
+    <div class="end-verdict" id="end-verdict-text">Case Solved!</div>
+    <div class="title-divider"></div>
+    <p id="end-flavor" class="italic" style="margin-bottom:1rem;color:rgba(245,230,200,0.75)"></p>
+    <div class="end-reveal-box">
+      <div class="panel-title">✦ The True Solution ✦</div>
+      <div class="solution-grid">
+        <div class="solution-item"><span class="solution-icon">💀</span><div class="solution-label">The Killer</div><div class="solution-value" id="sol-killer">—</div></div>
+        <div class="solution-item"><span class="solution-icon" id="sol-weapon-icon">🗡</span><div class="solution-label">The Weapon</div><div class="solution-value" id="sol-weapon">—</div></div>
+        <div class="solution-item"><span class="solution-icon" id="sol-room-icon">🏚</span><div class="solution-label">The Crime Scene</div><div class="solution-value" id="sol-room">—</div></div>
+      </div>
+    </div>
+    <p id="end-accuser" class="text-muted italic" style="margin-bottom:1.5rem;font-size:0.88rem"></p>
+    <p id="end-stats" class="text-muted" style="font-size:0.82rem;margin-bottom:1rem"></p>
+    <div class="flex-center">
+      <button class="btn" onclick="resetGame()">Play Again</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-title')">← Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ACCUSATION -->
+<div class="modal-backdrop" id="modal-accuse">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-accuse')">✕</button>
+    <div class="modal-title">⚖ Make Your Accusation</div>
+    <p class="accusation-hint">Choose wisely. A wrong accusation eliminates you from the investigation — but the case continues. You may only accuse when the crime scene has been revealed.</p>
+    <div id="accuse-locked-msg" style="display:none;text-align:center;padding:1rem;color:var(--blood-bright);font-style:italic;font-family:var(--font-head);font-size:0.85rem;letter-spacing:0.1em">
+      🔒 The crime scene has not yet been revealed.<br><span style="font-size:0.75rem;color:rgba(245,230,200,0.5)">Complete more missions to unlock it.</span>
+    </div>
+    <div id="accuse-form">
+      <div class="form-row"><label class="form-label">The Murderer</label><select class="form-select" id="acc-killer"></select></div>
+      <div class="form-row"><label class="form-label">The Murder Weapon</label><select class="form-select" id="acc-weapon"></select></div>
+      <div class="form-row"><label class="form-label">The Crime Scene Room</label><select class="form-select" id="acc-room"></select></div>
+      <div class="flex-center mt-2">
+        <button class="btn btn-danger" onclick="makeAccusation()">🩸 Accuse</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-accuse')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOTES -->
+<div class="modal-backdrop" id="modal-notes">
+  <div class="modal-box" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('modal-notes')">✕</button>
+    <div class="modal-title">📜 Detective's Notebook</div>
+    <div class="notepad">
+      <textarea id="notes-textarea" rows="6" placeholder="Your private deductions… Who do you suspect? Which clues contradict each other? What's your working theory?"></textarea>
+    </div>
+    <div class="mt-2">
+      <div class="panel-section-label">Suspect Checklist — Cross Off the Innocent</div>
+      <div id="suspect-checklist" style="margin-top:0.5rem;display:grid;grid-template-columns:1fr 1fr;gap:0.35rem"></div>
+    </div>
+    <div class="mt-2">
+      <div class="panel-section-label">Weapon Checklist</div>
+      <div id="weapon-checklist" style="margin-top:0.5rem;display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;max-height:120px;overflow-y:auto"></div>
+    </div>
+    <div class="flex-center mt-2"><button class="btn" onclick="closeModal('modal-notes')">Save & Close</button></div>
+  </div>
+</div>
+
+<!-- MODAL: CONNECT CLUES -->
+<div class="modal-backdrop" id="modal-connect">
+  <div class="modal-box" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('modal-connect')">✕</button>
+    <div class="modal-title">🕸 Connect the Clues</div>
+    <p style="font-size:0.85rem;color:rgba(245,230,200,0.65);font-style:italic;margin-bottom:1rem">Select a suspect, weapon, or room to link them into a theory. Build your web of connections.</p>
+    <div>
+      <div class="form-label">Select Elements to Connect</div>
+      <div class="connect-board" id="connect-board"></div>
+    </div>
+    <div class="connection-line"></div>
+    <div class="flex-center" style="gap:0.5rem;margin-bottom:0.75rem">
+      <input class="fancy-input" id="connection-note" placeholder="Note about this connection…" style="font-size:0.85rem;padding:0.5rem 0.75rem">
+      <button class="btn" style="padding:0.5rem 1rem;font-size:0.75rem" onclick="addConnection()">Link →</button>
+    </div>
+    <div class="panel-section-label">Your Connections</div>
+    <div id="connections-list" style="margin-top:0.5rem;max-height:150px;overflow-y:auto"></div>
+    <div class="flex-center mt-2"><button class="btn btn-ghost" onclick="closeModal('modal-connect')">Close</button></div>
+  </div>
+</div>
+
+<!-- MODAL: HOW TO PLAY -->
+<div class="modal-backdrop" id="modal-howto">
+  <div class="modal-box" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('modal-howto')">✕</button>
+    <div class="modal-title">📖 How to Play</div>
+    <div style="display:flex;flex-direction:column;gap:0.85rem;font-size:0.9rem;line-height:1.7">
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">① SETUP</span><br>Add 2–6 detectives. The game secretly assigns a killer (from 10 suspects), a weapon (from 50), and a crime room (from 15).</div>
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">② ROLL & MOVE</span><br>Roll the dice each turn (1–6 moves). Click any room to move there — each move costs 1 point. Entering a new room may reveal evidence.</div>
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">③ MISSIONS & INVESTIGATION POINTS</span><br>Complete missions (visit rooms, gather clues, connect evidence) to earn Investigation Points (IP). IP unlocks the crime scene location after a threshold.</div>
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">④ CRIME SCENE REVEAL</span><br>Once enough IP is gathered across all detectives, the murder room is dramatically revealed — this is when the real deduction begins.</div>
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">⑤ CONNECT CLUES</span><br>Use the Notebook to take notes and the Connect Clues board to link suspects, weapons, and rooms into theories.</div>
+      <div><span class="text-gold" style="font-family:var(--font-head);font-size:0.78rem;letter-spacing:0.1em">⑥ ACCUSE</span><br>Only available after the crime scene is revealed. Name the killer, weapon, and room. Wrong guesses eliminate you — but you must eventually solve the case!</div>
+    </div>
+    <div class="flex-center mt-3"><button class="btn" onclick="closeModal('modal-howto')">Understood</button></div>
+  </div>
+</div>
+
+<!-- CRIME SCENE REVEAL OVERLAY -->
+<div class="crime-reveal-overlay" id="crime-reveal-overlay">
+  <div class="crime-reveal-title">☠ Crime Scene Found ☠</div>
+  <div class="crime-reveal-icon" id="reveal-room-icon">🏚</div>
+  <div class="crime-reveal-room" id="reveal-room-name">The Study</div>
+  <p class="crime-reveal-sub">The murder took place here. Evidence within these walls will lead you to the killer. Investigate thoroughly — then make your accusation.</p>
+  <button class="btn" onclick="closeCrimeReveal()">Continue Investigation</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">🔍</span>
+  <div class="toast-title" id="toast-title">Clue Discovered</div>
+  <div class="toast-text" id="toast-text"></div>
+</div>
+
+<!-- DICE OVERLAY -->
+<div class="dice-overlay" id="dice-overlay">
+  <div class="dice-big" id="dice-big">⚀</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+
+const SUSPECTS = [
+  {name:'Lord Aldric Blackwood',   icon:'🎩', role:'The Patriarch',      desc:'Cold, calculating. Has the most to gain from the inheritance.'},
+  {name:'Lady Seraphine Voss',     icon:'💃', role:'The Widow',          desc:'Beautiful and ruthless. Her alibi unravels under scrutiny.'},
+  {name:'Dr. Cornelius Finch',     icon:'🔬', role:'The Physician',      desc:'Intimately familiar with every poison in the medical cabinet.'},
+  {name:'Sister Margaux',          icon:'⛪', role:'The Confessor',      desc:'What sins lie beneath that veil? She knows everyone\'s secrets.'},
+  {name:'Inspector Gideon Holt',   icon:'🚬', role:'The Disgraced Detective', desc:'Dismissed from the force for corruption. He carries deep grudges.'},
+  {name:'Countess Yolande Dray',   icon:'👑', role:'The Socialite',      desc:'Owes crippling debts to the deceased. Motive most foul.'},
+  {name:'Mr. Thaddeus Grimshaw',   icon:'💼', role:'The Solicitor',      desc:'The victim\'s lawyer who drafted a suspicious new will last month.'},
+  {name:'Elara the Maidservant',   icon:'🪞', role:'The Witness',        desc:'Seen in three places at once. Her silence is deafening.'},
+  {name:'Captain Dorian Steele',   icon:'⚓', role:'The War Hero',       desc:'Returned from abroad with dark secrets and an unstable temper.'},
+  {name:'Madame Iseult Crane',     icon:'🦉', role:'The Occultist',      desc:'Practices forbidden arts. Was overheard threatening the victim.'},
+];
+
+const WEAPONS = [
+  // Blunt
+  {name:'Candlestick',          icon:'🕯️', cat:'Blunt'},
+  {name:'Mahogany Statuette',   icon:'🗿', cat:'Blunt'},
+  {name:'Brass Telescope',      icon:'🔭', cat:'Blunt'},
+  {name:'Crystal Decanter',     icon:'🍶', cat:'Blunt'},
+  {name:'Fireplace Poker',      icon:'🔥', cat:'Blunt'},
+  {name:'Walking Cane',         icon:'🦯', cat:'Blunt'},
+  {name:'Marble Bookend',       icon:'📚', cat:'Blunt'},
+  {name:'Iron Doorstop',        icon:'🔩', cat:'Blunt'},
+  {name:'Grandfather Clock Pendulum', icon:'⏰', cat:'Blunt'},
+  {name:'Silver Chalice',       icon:'🏆', cat:'Blunt'},
+  // Bladed
+  {name:'Letter Opener',        icon:'📨', cat:'Bladed'},
+  {name:'Hunting Knife',        icon:'🗡️', cat:'Bladed'},
+  {name:'Duelling Sword',       icon:'⚔️', cat:'Bladed'},
+  {name:'Scalpel',              icon:'💉', cat:'Bladed'},
+  {name:'Glass Shard',          icon:'🪟', cat:'Bladed'},
+  {name:'Ceremonial Dagger',    icon:'🔱', cat:'Bladed'},
+  {name:'Kitchen Cleaver',      icon:'🍖', cat:'Bladed'},
+  {name:'Paper Knife',          icon:'📄', cat:'Bladed'},
+  {name:'Taxidermy Hook',       icon:'🪝', cat:'Bladed'},
+  {name:'Broken Mirror Fragment', icon:'🪞', cat:'Bladed'},
+  // Projectile
+  {name:'Duelling Pistol',      icon:'🔫', cat:'Projectile'},
+  {name:'Crossbow Bolt',        icon:'🏹', cat:'Projectile'},
+  {name:'Derringer Pocket Gun', icon:'🔫', cat:'Projectile'},
+  {name:'Blowpipe',             icon:'💨', cat:'Projectile'},
+  {name:'Loaded Sling',         icon:'🪨', cat:'Projectile'},
+  // Poison
+  {name:'Laudanum Tincture',    icon:'🧪', cat:'Poison'},
+  {name:'Arsenic Powder',       icon:'☠️', cat:'Poison'},
+  {name:'Belladonna Extract',   icon:'🌿', cat:'Poison'},
+  {name:'Strychnine Solution',  icon:'⚗️', cat:'Poison'},
+  {name:'Cyanide Capsule',      icon:'💊', cat:'Poison'},
+  {name:'Hemlock Tea',          icon:'🍵', cat:'Poison'},
+  {name:'Mercury Compound',     icon:'🌡️', cat:'Poison'},
+  {name:'Nightshade Berries',   icon:'🫐', cat:'Poison'},
+  {name:'Chloroform Cloth',     icon:'🧻', cat:'Poison'},
+  {name:'Opium Pipe',           icon:'🪈', cat:'Poison'},
+  // Garrote / Suffocation
+  {name:'Garotte Wire',         icon:'🪢', cat:'Strangulation'},
+  {name:'Silk Cravat',          icon:'👔', cat:'Strangulation'},
+  {name:'Piano Wire',           icon:'🎹', cat:'Strangulation'},
+  {name:'Leather Belt',         icon:'🥋', cat:'Strangulation'},
+  {name:'Curtain Cord',         icon:'🪟', cat:'Strangulation'},
+  {name:'Silk Scarf',           icon:'🧣', cat:'Strangulation'},
+  {name:'Rope from the Stable', icon:'🐴', cat:'Strangulation'},
+  // Misc / Environmental
+  {name:'Poisoned Ink',         icon:'🖋️', cat:'Misc'},
+  {name:'Sabotaged Gas Lamp',   icon:'🕯️', cat:'Misc'},
+  {name:'Doctored Wine Bottle', icon:'🍷', cat:'Misc'},
+  {name:'Bear Trap',            icon:'🪤', cat:'Misc'},
+  {name:'Rigged Chandelier',    icon:'💡', cat:'Misc'},
+  {name:'Electric Telegraph Wire', icon:'⚡', cat:'Misc'},
+  {name:'Scalding Water Kettle', icon:'♨️', cat:'Misc'},
+  {name:'Taxidermy Needle',     icon:'🪡', cat:'Misc'},
+];
+
+const ROOMS = [
+  {id:'library',       name:'Library',              icon:'📚', hasSecret:false},
+  {id:'parlour',       name:'Parlour',              icon:'🪑', hasSecret:false},
+  {id:'gallery',       name:'Gallery',              icon:'🖼️', hasSecret:false},
+  {id:'kitchen',       name:'Kitchen',              icon:'🍽️', hasSecret:false},
+  {id:'ballroom',      name:'Grand Ballroom',       icon:'🎼', hasSecret:false, center:true},
+  {id:'cellar',        name:'Wine Cellar',          icon:'🍷', hasSecret:false},
+  {id:'study',         name:'Study',                icon:'🕰️', hasSecret:false},
+  {id:'conservatory',  name:'Conservatory',         icon:'🌿', hasSecret:false},
+  {id:'bedroom',       name:'Master Bedroom',       icon:'🛏️', hasSecret:false},
+  {id:'armory',        name:'Armoury',              icon:'🛡️', hasSecret:false},
+  {id:'chapel',        name:'Chapel',               icon:'⛪', hasSecret:false},
+  {id:'observatory',   name:'Observatory',          icon:'🔭', hasSecret:false},
+  {id:'billiard',      name:'Billiard Room',        icon:'🎱', hasSecret:false},
+  {id:'greenhouse',    name:'Greenhouse',           icon:'🌺', hasSecret:false},
+  {id:'catacombs',     name:'Catacombs',            icon:'💀', hasSecret:true},
+];
+
+// Rich, meaningful clue templates
+const CLUE_TEMPLATES = {
+  killer: [
+    n=>`A monogrammed handkerchief bearing ${n}'s initials was found clutched in the victim's cold hand.`,
+    n=>`Witnesses place ${n} near the scene minutes before the body was discovered — yet they claim otherwise.`,
+    n=>`A note in ${n}'s unmistakable handwriting reads: "Meet me at midnight. Tell no one."`,
+    n=>`${n}'s signet ring left an impression in the sealing wax on an unsigned, threatening letter.`,
+    n=>`Strands of hair matching ${n}'s colour and texture were recovered at the scene by the physician.`,
+    n=>`The butler overheard ${n} arguing violently with the victim the evening before the murder.`,
+    n=>`A torn piece of ${n}'s jacket — expensive fabric — was snagged on the latch of the murder room.`,
+    n=>`${n}'s private diary, found hidden behind a loose brick, contains the entry: "Tonight I settle this."`,
+    n=>`Mud on ${n}'s boots matches the soil composition found only near the crime scene's window.`,
+    n=>`A servant confided that ${n} bribed them to claim a false alibi for the night in question.`,
+    n=>`The victim's final letter, never sent, names ${n} as the person they feared most.`,
+    n=>`${n} was seen disposing of something in the fireplace at 11pm — ash samples contain charred leather.`,
+    n=>`A coded message recovered from the victim's pocket, when deciphered, spells out ${n}'s name.`,
+    n=>`${n} purchased an unusual quantity of rat poison from the apothecary three days prior.`,
+    n=>`Scratched beneath the victim's fingernails: the partial letters of ${n}'s surname.`,
+    n=>`The victim's personal calendar shows a last entry: "Do not be alone with ${n}."`,
+    n=>`${n} unexpectedly changed their dinner reservation that evening, placing them unaccounted for.`,
+    n=>`A locket belonging to ${n} was found under the victim's body — snapped off in a struggle.`,
+    n=>`Two kitchen maids reported ${n} asking, suspiciously, about the household's medical supplies.`,
+    n=>`${n} stands to inherit a considerable fortune should the victim's new will remain unsigned.`,
+  ],
+  weapon:[
+    w=>`Marks consistent with repeated blows from a ${w} were confirmed by the attending physician.`,
+    w=>`A faint but distinctive residue — unique to a ${w} — was discovered on the victim's clothing.`,
+    w=>`The ${w} is conspicuously absent from its usual place, and no one can account for its whereabouts.`,
+    w=>`A metalsmith confirmed fresh scratches on what appears to have been a ${w}, suggesting recent use.`,
+    w=>`The wound pattern, according to the doctor, is entirely consistent with a ${w}.`,
+    w=>`Traces of blood were found on what appeared to be a ${w} hastily wiped clean with a cloth.`,
+    w=>`A servant saw someone conceal what looked like a ${w} inside their coat just before dinner.`,
+    w=>`Laboratory analysis of the victim's tea revealed compounds consistent with those found in a ${w}.`,
+    w=>`The ${w} was purchased at a local shop three days ago — the receipt was found crumpled in a coat.`,
+    w=>`Imprints in the carpet near the body match the weight and shape of a ${w}.`,
+    w=>`Fibres from a ${w} were found embedded in the victim's skin during the post-mortem examination.`,
+    w=>`The victim wrote a frantic message: "Check the ${w} — someone has tampered with it."`,
+    w=>`The local pawnbroker recognized the ${w}: someone attempted to sell it the very next morning.`,
+    w=>`An unusual stain — not wine — was found on the tablecloth near where the ${w} should have rested.`,
+    w=>`A smudged fingerprint lifted from the handle of the ${w} awaits comparison with the suspects.`,
+    w=>`The apothecary confirmed that the compound found on the victim can only come from a ${w}.`,
+    w=>`Fragments of a ${w} were found swept into the corner — an attempt to conceal the evidence.`,
+    w=>`The victim's valet noted the ${w} missing from the display case as early as that afternoon.`,
+    w=>`Scorch marks and chemical burns near the body are consistent only with the use of a ${w}.`,
+    w=>`A local constable noted a figure carrying what looked like a ${w} fleeing through the garden.`,
+  ],
+  room:[
+    r=>`The victim's final diary entry reads: "I must settle this in the ${r} — it ends tonight."`,
+    r=>`Drag marks in the carpet lead unmistakably from the ${r} doorway to the stairwell.`,
+    r=>`A broken ornament — unique to the ${r} — was found scattered across the hallway floor.`,
+    r=>`The ${r}'s clock was stopped at exactly 11:47pm, the estimated time of death.`,
+    r=>`A cryptic message scratched into the ${r}'s wainscoting reads: "They know. God help me."`,
+    r=>`The ${r} was locked from the inside with no key found — and yet someone got out.`,
+    r=>`An unusual quantity of dust was disturbed in the ${r}, suggesting a fierce struggle.`,
+    r=>`The victim's cufflinks were found on the floor of the ${r}, though they were last seen elsewhere.`,
+    r=>`The ${r}'s window latch was bent outward — someone left in considerable haste.`,
+    r=>`A hidden compartment in the ${r} was found prised open; whatever was inside is now gone.`,
+    r=>`The gas lamp in the ${r} was turned down deliberately — someone did not want to be seen.`,
+    r=>`Blood traces, carefully mopped but not entirely removed, were found on the ${r}'s floorboards.`,
+    r=>`A servant's passkey — reported stolen the previous week — was found inside the ${r}.`,
+    r=>`The victim was last confirmed alive by a footman passing the ${r} at half past eleven.`,
+    r=>`Broken glass and an overturned chair in the ${r} speak of a violent confrontation.`,
+    r=>`The victim told their personal physician: "If anything happens to me, look first in the ${r}."`,
+    r=>`A forged letter, using the victim's seal, was found on the writing desk in the ${r}.`,
+    r=>`Candle wax drippings in the ${r} show someone was there long after the household retired.`,
+    r=>`The portrait in the ${r} had been recently moved — a safe was found concealed behind it, empty.`,
+    r=>`Microscopic fibres from the ${r}'s unique Persian rug were found on the victim's lapel.`,
+  ],
+};
+
+// ═══════════════════════════════════════
+// MISSIONS
+// ═══════════════════════════════════════
+
+function buildMissions(solution) {
+  return [
+    {
+      id:'visit5', title:'Scout the Mansion',
+      desc:'Visit at least 5 different rooms.',
+      ip: 15,
+      check: (G) => new Set(G.players.flatMap(p=>p.visitedRooms||[])).size >= 5,
+      progress: (G) => Math.min(new Set(G.players.flatMap(p=>p.visitedRooms||[])).size, 5),
+      max: 5, completed: false,
+    },
+    {
+      id:'clues8', title:'Gather Evidence',
+      desc:'Collect 8 unique clues across all detectives.',
+      ip: 20,
+      check: (G) => G.cluesFound.length >= 8,
+      progress: (G) => Math.min(G.cluesFound.length, 8),
+      max: 8, completed: false,
+    },
+    {
+      id:'crimeroom', title:'Locate the Scene',
+      desc:`Someone must enter the actual crime scene: ${solution.room}.`,
+      ip: 25,
+      check: (G) => G.players.some(p => (p.visitedRooms||[]).includes(solution.room)),
+      progress: (G) => G.players.some(p => (p.visitedRooms||[]).includes(solution.room)) ? 1 : 0,
+      max: 1, completed: false,
+    },
+    {
+      id:'connections3', title:'Weave a Theory',
+      desc:'Create 3 clue connections in the Connect board.',
+      ip: 20,
+      check: (G) => G.connections.length >= 3,
+      progress: (G) => Math.min(G.connections.length, 3),
+      max: 3, completed: false,
+    },
+    {
+      id:'allrooms', title:'Sweep the Mansion',
+      desc:'Visit all 15 rooms (team effort).',
+      ip: 30,
+      check: (G) => new Set(G.players.flatMap(p=>p.visitedRooms||[])).size >= 15,
+      progress: (G) => Math.min(new Set(G.players.flatMap(p=>p.visitedRooms||[])).size, 15),
+      max: 15, completed: false,
+    },
+    {
+      id:'clues15', title:'Deep Investigation',
+      desc:'Collect 15 unique clues.',
+      ip: 25,
+      check: (G) => G.cluesFound.length >= 15,
+      progress: (G) => Math.min(G.cluesFound.length, 15),
+      max: 15, completed: false,
+    },
+  ];
+}
+
+const CRIME_SCENE_REVEAL_THRESHOLD = 60; // total IP needed to reveal
+
+// ═══════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════
+
+let G = {
+  players:[], solution:{killer:null,weapon:null,room:null},
+  currentTurn:0, round:1,
+  cluesFound:[], connections:[],
+  playerNotes:{}, playerEliminated:{},
+  roomClues:{}, playerVisitedCount:{},
+  started:false, crimeSceneRevealed:false,
+  totalIP:0, missions:[],
+  avatars:['🕵️','🔎','🩺','📜','⚔️','🌹'],
+};
+
+// ═══════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const l=Math.random()*100, d=8+Math.random()*14, dl=-Math.random()*14;
+    const r=(Math.random()*60-30)+'deg', op=(0.15+Math.random()*0.35).toFixed(2);
+    p.style.cssText=`left:${l}%;--r:${r};--op:${op};animation-duration:${d}s;animation-delay:${dl}s`;
+    c.appendChild(p);
+  }
+})();
+
+// ═══════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    if(s.id===id){
+      s.classList.remove('hidden');
+      if(id==='screen-title') triggerReveals();
+      if(id==='screen-game'){s.style.display='grid';}
+    } else {
+      s.classList.add('hidden');
+      if(s.id==='screen-game') s.style.display='';
+    }
+  });
+}
+function triggerReveals(){document.querySelectorAll('.reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('shown'),i*120+100))}
+window.addEventListener('load',()=>setTimeout(triggerReveals,200));
+function showHowToPlay(){openModal('modal-howto')}
+
+// ═══════════════════════════════════════
+// PLAYER SETUP
+// ═══════════════════════════════════════
+function addPlayer(){
+  const inp=document.getElementById('player-name-input');
+  const name=inp.value.trim();
+  if(!name)return;
+  if(G.players.length>=6){showToast('⚠️','Full House','Maximum 6 detectives allowed.');return;}
+  if(G.players.some(p=>p.name.toLowerCase()===name.toLowerCase())){showToast('⚠️','Duplicate','Each detective needs a unique name.');return;}
+  const id=Date.now();
+  const avatar=G.avatars[G.players.length]||'🕵️';
+  G.players.push({id,name,avatar,room:null,moves:0,visitedRooms:[],ip:0,cluesFound:[]});
+  G.playerNotes[id]='';
+  G.playerEliminated[id]=false;
+  inp.value='';
+  renderPlayerList();
+  inp.focus();
+}
+function removePlayer(id){G.players=G.players.filter(p=>p.id!==id);renderPlayerList();}
+function renderPlayerList(){
+  const list=document.getElementById('player-list');
+  list.innerHTML='';
+  G.players.forEach(p=>{
+    const chip=document.createElement('div');
+    chip.className='player-chip';
+    chip.innerHTML=`<div class="chip-name"><span>${p.avatar}</span><span>${p.name}</span></div><button class="chip-remove" onclick="removePlayer(${p.id})">Remove</button>`;
+    list.appendChild(chip);
+  });
+  const can=G.players.length>=2;
+  document.getElementById('start-btn').disabled=!can;
+  document.getElementById('setup-hint').textContent=can?`${G.players.length} detective${G.players.length>1?'s':''} ready.`:'Add at least 2 detectives to begin.';
+}
+
+// ═══════════════════════════════════════
+// GAME INIT
+// ═══════════════════════════════════════
+function startGame(){
+  const killer=SUSPECTS[rnd(SUSPECTS.length)];
+  const weapon=WEAPONS[rnd(WEAPONS.length)];
+  const crimeRoom=ROOMS[rnd(ROOMS.length)];
+  G.solution={killer:killer.name,weapon:weapon.name,room:crimeRoom.name};
+  G.missions=buildMissions(G.solution);
+  G.cluesFound=[];G.connections=[];G.totalIP=0;G.crimeSceneRevealed=false;
+  G.currentTurn=0;G.round=1;
+
+  G.players.forEach((p,i)=>{
+    const startRoom=ROOMS[i%ROOMS.length];
+    p.room=startRoom.name;
+    p.visitedRooms=[startRoom.name];
+    p.moves=0;p.ip=0;p.cluesFound=[];
+    G.playerEliminated[p.id]=false;
+    G.playerNotes[p.id]='';
+  });
+
+  // Build clue pools for every room
+  G.roomClues={};
+  ROOMS.forEach(room=>{
+    const clues=[];
+    // Every room gets 2–4 real clues
+    const killerFns=[...CLUE_TEMPLATES.killer]; shuffle(killerFns);
+    const weaponFns=[...CLUE_TEMPLATES.weapon]; shuffle(weaponFns);
+    const roomFns=[...CLUE_TEMPLATES.room]; shuffle(roomFns);
+
+    // Spread clue types
+    clues.push({text:killerFns[0](killer.name),type:'killer'});
+    clues.push({text:weaponFns[0](weapon.name),type:'weapon'});
+    clues.push({text:roomFns[0](crimeRoom.name),type:'room'});
+    if(Math.random()<0.6) clues.push({text:killerFns[1](killer.name),type:'killer'});
+    if(Math.random()<0.5) clues.push({text:weaponFns[1](weapon.name),type:'weapon'});
+
+    // Crime room gets extra strong clues
+    if(room.name===crimeRoom.name){
+      clues.push({text:killerFns[2](killer.name),type:'killer'});
+      clues.push({text:weaponFns[2](weapon.name),type:'weapon'});
+      clues.push({text:roomFns[1](crimeRoom.name),type:'room'});
+      clues.push({text:roomFns[2](crimeRoom.name),type:'room'});
+    }
+    shuffle(clues);
+    G.roomClues[room.name]=clues;
+  });
+
+  renderGame();
+  showScreen('screen-game');
+  logEvent('The investigation of Blackwood Mansion has begun.');
+  logEvent(`${G.players[0].name} takes the first turn.`);
+}
+
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function renderGame(){
+  renderHUD();
+  renderDetectiveList();
+  renderBoard();
+  renderClues();
+  renderMissions();
+  checkMissions();
+}
+
+function renderHUD(){
+  const p=currentPlayer();
+  if(!p)return;
+  document.getElementById('hud-avatar').textContent=p.avatar;
+  document.getElementById('hud-player-name').textContent=p.name;
+  document.getElementById('hud-moves').textContent=p.moves;
+  document.getElementById('hud-ip').textContent=G.totalIP;
+  document.getElementById('hud-round').textContent=`Round ${G.round}`;
+  document.getElementById('btn-roll').disabled=p.moves>0;
+
+  // Phase
+  const pct=Math.min(100,Math.round((G.totalIP/CRIME_SCENE_REVEAL_THRESHOLD)*100));
+  document.getElementById('phase-bar-fill').style.width=pct+'%';
+  document.getElementById('hud-phase-label').textContent=G.crimeSceneRevealed?'Crime Scene Revealed':'Gathering Evidence';
+
+  // Mission count
+  const done=G.missions.filter(m=>m.completed).length;
+  document.getElementById('hud-mission-count').textContent=`${done}/${G.missions.length} Missions`;
+}
+
+function renderDetectiveList(){
+  const el=document.getElementById('detective-list');
+  el.innerHTML='';
+  G.players.forEach((p,i)=>{
+    const div=document.createElement('div');
+    const isActive=i===G.currentTurn;
+    const isElim=G.playerEliminated[p.id];
+    div.className=`detective-card${isActive?' active-turn':''}${isElim?' eliminated':''}`;
+    div.innerHTML=`
+      <div class="det-name">${p.avatar} ${p.name}</div>
+      <div class="det-room">${isElim?'<span style="color:var(--blood-bright)">☠ Eliminated</span>':p.room}</div>
+      <div class="det-clues">🔍 ${p.cluesFound.length} clue${p.cluesFound.length!==1?'s':''}</div>
+      <div class="investigation-points">IP: ${p.ip}</div>
+      <div class="sp-bar"><div class="sp-bar-fill" style="width:${Math.min(100,p.ip*2)}%"></div></div>`;
+    el.appendChild(div);
+  });
+}
+
+function renderBoard(){
+  const board=document.getElementById('mansion-board');
+  board.innerHTML='';
+  const cp=currentPlayer();
+  ROOMS.forEach(room=>{
+    const card=document.createElement('div');
+    const isCurrentRoom=cp&&cp.room===room.name;
+    const isCrime=room.name===G.solution.room&&G.crimeSceneRevealed;
+    const playersHere=G.players.filter(p=>p.room===room.name&&!G.playerEliminated[p.id]);
+    const roomCluePool=G.roomClues[room.name]||[];
+    const foundClues=G.cluesFound.filter(c=>c.roomName===room.name);
+    const hasUnfound=roomCluePool.some(c=>!G.cluesFound.find(f=>f.roomName===room.name&&f.text===c.text));
+    const timesVisited=G.players.reduce((sum,p)=>(p.visitedRooms||[]).includes(room.name)?sum+1:sum,0);
+
+    card.className=`room-card${isCurrentRoom?' current-room':''}${isCrime?' crime-scene-revealed':''}${room.center?' center-room':''}`;
+    card.onclick=()=>moveToRoom(room);
+    card.innerHTML=`
+      ${hasUnfound&&timesVisited<roomCluePool.length?'<div class="room-clue-indicator"></div>':''}
+      <div class="room-icon">${room.icon}</div>
+      <div class="room-name">${room.name}</div>
+      <div class="room-players">${playersHere.map(p=>`<span class="room-player-dot" title="${p.name}">${p.avatar}</span>`).join('')}</div>
+      ${timesVisited>0?`<div class="room-visited">✓ ${foundClues.length} found</div>`:''}`;
+    board.appendChild(card);
+  });
+}
+
+function renderClues(){
+  const el=document.getElementById('clue-list');
+  if(G.cluesFound.length===0){
+    el.innerHTML='<p class="text-muted italic" style="font-size:0.82rem">Move into rooms to discover clues…</p>';
+    return;
+  }
+  el.innerHTML='';
+  [...G.cluesFound].reverse().forEach(c=>{
+    const div=document.createElement('div');
+    div.className='clue-entry';
+    const badge=c.type==='killer'?'<span class="clue-type-badge clue-badge-killer">Suspect</span>':
+                 c.type==='weapon'?'<span class="clue-type-badge clue-badge-weapon">Weapon</span>':
+                 '<span class="clue-type-badge clue-badge-room">Location</span>';
+    div.innerHTML=`<div class="clue-room-tag">${c.roomName} · ${c.playerName} ${badge}</div>${c.text}`;
+    el.appendChild(div);
+  });
+}
+
+function renderMissions(){
+  const el=document.getElementById('mission-panel');
+  el.innerHTML='';
+  G.missions.forEach(m=>{
+    const prog=m.progress(G);
+    const div=document.createElement('div');
+    div.className=`mission-item${m.completed?' completed':''}`;
+    div.innerHTML=`
+      <div class="mission-title">${m.title} (+${m.ip} IP)</div>
+      <div class="mission-desc">${m.desc}</div>
+      <div class="mission-progress"><div class="mission-progress-fill" style="width:${Math.round((prog/m.max)*100)}%"></div></div>
+      <div style="font-size:0.68rem;color:rgba(245,230,200,0.45);margin-top:2px;font-family:var(--font-head)">${prog}/${m.max}</div>`;
+    el.appendChild(div);
+  });
+}
+
+function checkMissions(){
+  let gained=0;
+  G.missions.forEach(m=>{
+    if(!m.completed&&m.check(G)){
+      m.completed=true;
+      G.totalIP+=m.ip;
+      gained+=m.ip;
+      currentPlayer().ip+=m.ip;
+      showToast('🏆','Mission Complete!',`${m.title} — +${m.ip} Investigation Points earned!`);
+      logEvent(`✓ Mission complete: ${m.title}`);
+    }
+  });
+  // Check crime scene reveal
+  if(!G.crimeSceneRevealed&&G.totalIP>=CRIME_SCENE_REVEAL_THRESHOLD){
+    G.crimeSceneRevealed=true;
+    setTimeout(revealCrimeScene,800);
+  }
+  if(gained>0) renderHUD();
+}
+
+// ═══════════════════════════════════════
+// GAMEPLAY
+// ═══════════════════════════════════════
+function currentPlayer(){return G.players[G.currentTurn]||null;}
+
+function rollDice(){
+  const p=currentPlayer();
+  if(!p||G.playerEliminated[p.id]){endTurn();return;}
+  if(p.moves>0){showToast('🎲','Already Rolled','You still have moves remaining!');return;}
+
+  const overlay=document.getElementById('dice-overlay');
+  const big=document.getElementById('dice-big');
+  const pip=document.getElementById('hud-dice');
+  overlay.classList.add('show');
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let frame=0;
+  const interval=setInterval(()=>{big.textContent=faces[frame++%6];},70);
+
+  setTimeout(()=>{
+    clearInterval(interval);
+    const roll=1+rnd(6);
+    big.textContent=faces[roll-1];
+    pip.textContent=faces[roll-1];
+    p.moves=roll;
+    playSound('dice');
+    setTimeout(()=>{overlay.classList.remove('show');renderGame();logEvent(`${p.name} rolled a ${roll}.`);},700);
+  },550);
+}
+
+function moveToRoom(room){
+  const p=currentPlayer();
+  if(!p||G.playerEliminated[p.id])return;
+  if(p.moves<=0){showToast('🎲','Roll First','Roll the dice before moving.');return;}
+  if(p.room===room.name){showToast('📍','Already Here','You are already in this room.');return;}
+
+  p.room=room.name;
+  p.moves--;
+  if(!p.visitedRooms.includes(room.name)) p.visitedRooms.push(room.name);
+  playSound('move');
+  logEvent(`${p.name} moved to the ${room.name}.`);
+
+  // Clue discovery — higher chance, more interesting variety
+  const roomCluePool=G.roomClues[room.name]||[];
+  const unfound=roomCluePool.filter(c=>!G.cluesFound.find(f=>f.roomName===room.name&&f.text===c.text));
+
+  // Base 65% chance, increases with each visit to unique rooms
+  const discoverChance=unfound.length>0?0.65:0;
+  if(Math.random()<discoverChance){
+    const clue=unfound[rnd(unfound.length)];
+    const entry={
+      playerId:p.id, playerName:p.name,
+      roomId:room.id, roomName:room.name,
+      text:clue.text, type:clue.type,
+    };
+    G.cluesFound.push(entry);
+    p.cluesFound.push(entry);
+    // Award IP for clue discovery
+    p.ip+=3; G.totalIP+=3;
+    playSound('clue');
+    const typeLabel=clue.type==='killer'?'Incriminating Evidence':clue.type==='weapon'?'Weapon Trace':'Location Evidence';
+    showToast('🔍',typeLabel,clue.text.length>120?clue.text.slice(0,117)+'…':clue.text);
+    logEvent(`Evidence discovered in ${room.name}!`);
+  } else if(unfound.length===0&&roomCluePool.length>0){
+    showToast('📋','Room Exhausted','All evidence in this room has been collected.');
+  } else {
+    // Nothing found this time
+    const nothing=['Nothing conclusive this time — keep searching.','The room yields no fresh evidence on this pass.','You search carefully but find nothing new.'];
+    showToast('🕯️','Search Complete',nothing[rnd(nothing.length)]);
+  }
+
+  renderGame();
+  checkMissions();
+}
+
+function endTurn(){
+  const p=currentPlayer();
+  if(p) p.moves=0;
+  let next=(G.currentTurn+1)%G.players.length;
+  let tries=0;
+  while(G.playerEliminated[G.players[next].id]&&tries<G.players.length){next=(next+1)%G.players.length;tries++;}
+  const alive=G.players.filter(pl=>!G.playerEliminated[pl.id]);
+  if(alive.length===0){showEndScreen(false,null);return;}
+  if(next<=G.currentTurn) G.round++;
+  G.currentTurn=next;
+  renderGame();
+  logEvent(`${G.players[next].name}'s turn begins.`);
+  document.getElementById('hud-dice').textContent='?';
+}
+
+// ═══════════════════════════════════════
+// CRIME SCENE REVEAL
+// ═══════════════════════════════════════
+function revealCrimeScene(){
+  const room=ROOMS.find(r=>r.name===G.solution.room);
+  document.getElementById('reveal-room-icon').textContent=room?room.icon:'🏚';
+  document.getElementById('reveal-room-name').textContent=G.solution.room;
+  document.getElementById('crime-reveal-overlay').classList.add('show');
+  playSound('reveal');
+  logEvent('☠ THE CRIME SCENE HAS BEEN REVEALED!');
+  logEvent(`The murder took place in: ${G.solution.room}`);
+}
+function closeCrimeReveal(){
+  document.getElementById('crime-reveal-overlay').classList.remove('show');
+  renderGame();
+  showToast('☠','Crime Scene Unlocked',`You may now accuse — name the killer, weapon, and crime room.`);
+}
+
+// ═══════════════════════════════════════
+// ACCUSATION
+// ═══════════════════════════════════════
+function openAccuseModal(){
+  const p=currentPlayer();
+  if(!p||G.playerEliminated[p.id]){showToast('⚠️','Cannot Accuse','You have been eliminated.');return;}
+
+  const locked=!G.crimeSceneRevealed;
+  document.getElementById('accuse-locked-msg').style.display=locked?'block':'none';
+  document.getElementById('accuse-form').style.display=locked?'none':'block';
+
+  if(!locked){
+    document.getElementById('acc-killer').innerHTML=SUSPECTS.map(s=>`<option>${s.name}</option>`).join('');
+    document.getElementById('acc-weapon').innerHTML=WEAPONS.map(w=>`<option>${w.name}</option>`).join('');
+    document.getElementById('acc-room').innerHTML=ROOMS.map(r=>`<option>${r.name}</option>`).join('');
+  }
+  openModal('modal-accuse');
+}
+
+function makeAccusation(){
+  const killer=document.getElementById('acc-killer').value;
+  const weapon=document.getElementById('acc-weapon').value;
+  const room=document.getElementById('acc-room').value;
+  const p=currentPlayer();
+  closeModal('modal-accuse');
+
+  const correct=killer===G.solution.killer&&weapon===G.solution.weapon&&room===G.solution.room;
+
+  if(correct){
+    playSound('win');
+    showEndScreen(true,p);
+  } else {
+    G.playerEliminated[p.id]=true;
+    playSound('lose');
+    logEvent(`⚠ ${p.name} made a wrong accusation and has been eliminated!`);
+    showToast('💀','Wrong Accusation',`${p.name} has been eliminated! The investigation continues without them.`);
+    const alive=G.players.filter(pl=>!G.playerEliminated[pl.id]);
+    setTimeout(()=>{alive.length===0?showEndScreen(false,null):endTurn();},2200);
+  }
+}
+
+// ═══════════════════════════════════════
+// END SCREEN
+// ═══════════════════════════════════════
+function showEndScreen(win,winner){
+  const killerData=SUSPECTS.find(s=>s.name===G.solution.killer)||{};
+  const weaponData=WEAPONS.find(w=>w.name===G.solution.weapon)||{};
+  const roomData=ROOMS.find(r=>r.name===G.solution.room)||{};
+  document.getElementById('end-verdict-text').textContent=win?'Case Solved!':'The Killer Escapes…';
+  document.getElementById('end-verdict-text').className=`end-verdict ${win?'win':'lose'}`;
+  const flavors={
+    win:[`${winner?.name} pierced the veil of deception and brought the murderer to justice.`,`With relentless brilliance, ${winner?.name} unmasked the killer before they could strike again.`,`The truth, buried in shadow, could not hide from ${winner?.name}'s determination.`],
+    lose:['The killer vanishes into the night, their identity a whisper in Blackwood\'s dark corridors.','Every detective failed. The murderer walks free, carrying their secret into the darkness.','The case grows cold. The killer has outwitted every investigator.'],
+  };
+  const pool=win?flavors.win:flavors.lose;
+  document.getElementById('end-flavor').textContent=pool[rnd(pool.length)];
+  document.getElementById('sol-killer').textContent=`${killerData.icon||'👤'} ${G.solution.killer}`;
+  document.getElementById('sol-weapon').textContent=`${weaponData.icon||'🗡️'} ${G.solution.weapon}`;
+  document.getElementById('sol-room').textContent=`${roomData.icon||'🚪'} ${G.solution.room}`;
+  document.getElementById('sol-weapon-icon').textContent=weaponData.icon||'🗡️';
+  document.getElementById('sol-room-icon').textContent=roomData.icon||'🚪';
+  document.getElementById('end-accuser').textContent=win?`Solved by ${winner.avatar} ${winner.name} in Round ${G.round}.`:'All detectives eliminated. The mystery remains unsolved.';
+  const totalClues=G.cluesFound.length;
+  document.getElementById('end-stats').textContent=`${totalClues} clues discovered · ${G.round} rounds · ${G.totalIP} investigation points`;
+  showScreen('screen-end');
+}
+
+function resetGame(){
+  G={...G,players:[],solution:{killer:null,weapon:null,room:null},currentTurn:0,round:1,cluesFound:[],connections:[],playerNotes:{},playerEliminated:{},roomClues:{},started:false,crimeSceneRevealed:false,totalIP:0,missions:[]};
+  document.getElementById('player-list').innerHTML='';
+  document.getElementById('start-btn').disabled=true;
+  document.getElementById('setup-hint').textContent='Add at least 2 detectives to begin.';
+  showScreen('screen-setup');
+}
+
+// ═══════════════════════════════════════
+// NOTES MODAL
+// ═══════════════════════════════════════
+function openNotesModal(){
+  const p=currentPlayer();
+  document.getElementById('notes-textarea').value=p?G.playerNotes[p.id]||'':'';
+  const cl=document.getElementById('suspect-checklist');
+  cl.innerHTML='';
+  SUSPECTS.forEach(s=>{
+    const row=document.createElement('label');
+    row.style.cssText='display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.82rem;color:rgba(245,230,200,0.7);padding:0.15rem 0';
+    row.innerHTML=`<input type="checkbox" style="accent-color:var(--blood-bright)"><span>${s.icon} ${s.name}</span>`;
+    cl.appendChild(row);
+  });
+  const wl=document.getElementById('weapon-checklist');
+  wl.innerHTML='';
+  WEAPONS.forEach(w=>{
+    const row=document.createElement('label');
+    row.style.cssText='display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.78rem;color:rgba(245,230,200,0.65);padding:0.1rem 0';
+    row.innerHTML=`<input type="checkbox" style="accent-color:var(--gold)"><span>${w.icon} ${w.name}</span>`;
+    wl.appendChild(row);
+  });
+  openModal('modal-notes');
+}
+
+// ═══════════════════════════════════════
+// CONNECT CLUES MODAL
+// ═══════════════════════════════════════
+let selectedConnectItems=[];
+
+function openConnectModal(){
+  selectedConnectItems=[];
+  renderConnectBoard();
+  renderConnectionsList();
+  openModal('modal-connect');
+}
+
+function renderConnectBoard(){
+  const board=document.getElementById('connect-board');
+  board.innerHTML='';
+  SUSPECTS.forEach(s=>{
+    const tag=document.createElement('div');
+    tag.className='connect-tag connect-tag-suspect';
+    tag.textContent=`${s.icon} ${s.name.split(' ').slice(-1)[0]}`;
+    tag.title=s.name;
+    tag.onclick=()=>toggleConnectItem(tag,s.name,'suspect');
+    board.appendChild(tag);
+  });
+  WEAPONS.slice(0,20).forEach(w=>{
+    const tag=document.createElement('div');
+    tag.className='connect-tag connect-tag-weapon';
+    tag.textContent=`${w.icon} ${w.name}`;
+    tag.onclick=()=>toggleConnectItem(tag,w.name,'weapon');
+    board.appendChild(tag);
+  });
+  ROOMS.forEach(r=>{
+    const tag=document.createElement('div');
+    tag.className='connect-tag connect-tag-room';
+    tag.textContent=`${r.icon} ${r.name}`;
+    tag.onclick=()=>toggleConnectItem(tag,r.name,'room');
+    board.appendChild(tag);
+  });
+}
+
+function toggleConnectItem(tag,name,type){
+  const idx=selectedConnectItems.findIndex(i=>i.name===name);
+  if(idx>=0){selectedConnectItems.splice(idx,1);tag.classList.remove('selected');}
+  else{selectedConnectItems.push({name,type});tag.classList.add('selected');}
+}
+
+function addConnection(){
+  if(selectedConnectItems.length<2){showToast('⚠️','Select More','Select at least 2 items to connect.');return;}
+  const note=document.getElementById('connection-note').value.trim();
+  const conn={items:[...selectedConnectItems],note,id:Date.now()};
+  G.connections.push(conn);
+  document.getElementById('connection-note').value='';
+  selectedConnectItems=[];
+  renderConnectBoard();
+  renderConnectionsList();
+  checkMissions();
+  logEvent(`${currentPlayer()?.name||'A detective'} connected: ${conn.items.map(i=>i.name).join(' ↔ ')}`);
+  showToast('🕸','Connection Made',`Linked: ${conn.items.map(i=>i.name).join(' ↔ ')}`);
+}
+
+function renderConnectionsList(){
+  const el=document.getElementById('connections-list');
+  el.innerHTML='';
+  if(G.connections.length===0){el.innerHTML='<p class="text-muted italic" style="font-size:0.8rem">No connections made yet. Select elements above and link them.</p>';return;}
+  G.connections.forEach(conn=>{
+    const div=document.createElement('div');
+    div.className='connected-pair';
+    div.innerHTML=`<span>${conn.items.map(i=>i.name).join(' ↔ ')}</span>${conn.note?`<span style="color:rgba(245,230,200,0.5);font-size:0.75rem;font-style:italic"> — ${conn.note}</span>`:''}<span class="pair-remove" onclick="removeConnection(${conn.id})">✕</span>`;
+    el.appendChild(div);
+  });
+}
+
+function removeConnection(id){G.connections=G.connections.filter(c=>c.id!==id);renderConnectionsList();}
+
+// ═══════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){
+  if(id==='modal-notes'){const p=currentPlayer();if(p)G.playerNotes[p.id]=document.getElementById('notes-textarea').value;}
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimer=null;
+function showToast(icon,title,text){
+  clearTimeout(toastTimer);
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-text').textContent=text;
+  document.getElementById('toast').classList.add('show');
+  toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),4800);
+}
+
+// ═══════════════════════════════════════
+// EVENT LOG
+// ═══════════════════════════════════════
+function logEvent(text){
+  const log=document.getElementById('event-log');
+  if(!log)return;
+  const entry=document.createElement('div');
+  entry.className='log-entry';
+  entry.textContent=text;
+  log.insertBefore(entry,log.firstChild);
+  while(log.children.length>15)log.removeChild(log.lastChild);
+}
+
+// ═══════════════════════════════════════
+// SOUND
+// ═══════════════════════════════════════
+let audioCtx=null;
+function getAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playSound(type){
+  try{
+    const ctx=getAudio();
+    const mg=ctx.createGain();mg.gain.value=0.15;mg.connect(ctx.destination);
+    if(type==='dice'){
+      for(let i=0;i<3;i++){setTimeout(()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.setValueAtTime(120+Math.random()*60,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(60,ctx.currentTime+0.08);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.1);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+0.1);},i*85);}
+    } else if(type==='move'){
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(80,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(40,ctx.currentTime+0.15);g.gain.setValueAtTime(0.5,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.2);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+0.2);
+    } else if(type==='clue'){
+      [523,659,784,1047].forEach((f,i)=>setTimeout(()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(0.3,ctx.currentTime+0.05);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+0.55);},i*75));
+    } else if(type==='reveal'){
+      [220,277,330,440,554,659].forEach((f,i)=>setTimeout(()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.4,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.7);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+0.75);},i*100));
+    } else if(type==='win'){
+      [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.4,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+0.45);},i*110));
+    } else if(type==='lose'){
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(55,ctx.currentTime+1.2);g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.5);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+1.5);
+    }
+  }catch(e){}
+}
+
+let ambientStarted=false;
+function startAmbient(){
+  if(ambientStarted)return;ambientStarted=true;
+  try{
+    const ctx=getAudio();
+    const d=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+    d.type='sawtooth';d.frequency.value=55;f.type='lowpass';f.frequency.value=180;g.gain.value=0.035;
+    d.connect(f);f.connect(g);g.connect(ctx.destination);d.start();
+    const lfo=ctx.createOscillator(),lg=ctx.createGain();
+    lfo.frequency.value=0.04;lg.gain.value=60;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
+  }catch(e){}
+}
+document.body.addEventListener('click',startAmbient,{once:true});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='r'&&G.started&&!e.ctrlKey)rollDice();
+  if(e.key==='n'&&G.started&&!e.ctrlKey)endTurn();
+  if(e.key==='Escape')document.querySelectorAll('.modal-backdrop.open').forEach(m=>closeModal(m.id));
+});
+
+// EXPOSE
+window.showScreen=showScreen;window.showHowToPlay=showHowToPlay;
+window.addPlayer=addPlayer;window.removePlayer=removePlayer;window.startGame=startGame;
+window.rollDice=rollDice;window.endTurn=endTurn;
+window.openAccuseModal=openAccuseModal;window.makeAccusation=makeAccusation;
+window.openNotesModal=openNotesModal;window.openConnectModal=openConnectModal;
+window.addConnection=addConnection;window.removeConnection=removeConnection;
+window.openModal=openModal;window.closeModal=closeModal;
+window.resetGame=resetGame;window.closeCrimeReveal=closeCrimeReveal;
+
+})();
+</script>
+</body>
+</html>
